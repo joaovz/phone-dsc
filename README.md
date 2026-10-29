@@ -12,7 +12,11 @@ connection, so SkySafari can run on the same phone.
 | `OrientationTracker.kt` | Reads the game rotation vector (gyroscope + accelerometer, no magnetometer), computes the tube's altitude and azimuth, and runs the mounting calibration. |
 | `BBoxServer.kt` | Answers SkySafari's `Q` queries with encoder counts (BBox protocol, port 4030, 18000 steps per turn). |
 | `DscService.kt` | Runs both as a foreground service, so they keep working while SkySafari is in front. |
-| `MainActivity.kt` | Starts/stops the service and shows the live values. |
+| `MainActivity.kt` | The screen: start/stop, live values, calibration, night mode and help. |
+| `Ui.kt` | The three color themes and the styled views the screen is built from (plain Android views, no UI library). |
+
+The screen follows the phone's light or dark theme; the moon button switches to
+red-on-black night colors instead.
 
 Altitude is referenced to gravity and does not drift. Azimuth has an arbitrary
 zero and drifts slowly. SkySafari's star alignment absorbs both; re-align on a
@@ -55,8 +59,8 @@ centred (level).
 
 Each push to `main` builds the APK on GitHub Actions and publishes it as the
 release **latest**: open that release on the phone and install
-`phone-dsc-debug.apk`. To build locally, run `./gradlew assembleDebug` with the
-Android SDK installed.
+`phone-dsc-release.apk`. It is a release build shrunk by R8, so it stays tiny.
+To build locally, run `./gradlew assembleRelease` with the Android SDK installed.
 
 The repository includes a debug signing key (`debug.keystore`), so every build
 is signed with the same key and installs over the previous one.

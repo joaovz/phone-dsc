@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Question mark in a circle: the help button -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,3A9,9 0,1 1,12,21A9,9 0,1 1,12,3Z"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M9.6,9.4A2.5,2.5 0,1 1,13,11.8C12.4,12.1 12,12.6 12,13.3V13.9"
+        android:strokeLineCap="round"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,16A1.2,1.2 0,1 1,12,18.4A1.2,1.2 0,1 1,12,16Z" />
+</vector>

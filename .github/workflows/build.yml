@@ -22,12 +22,12 @@ jobs:
           java-version: 17
 
       - name: Build
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew assembleRelease
 
       - name: Publish as release "latest"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --cleanup-tag --yes || true
-          gh release create latest build/outputs/apk/debug/phone-dsc-debug.apk \
+          gh release create latest build/outputs/apk/release/phone-dsc-release.apk \
             --title "Latest build" --notes "Built from commit ${GITHUB_SHA::7}." --target "$GITHUB_SHA"

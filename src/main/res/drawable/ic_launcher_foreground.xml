@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  App icon D1 ("sky dome"): horizon ring, dome, and a red pointing line to a star,
+  i.e. the altitude and azimuth the app measures. Drawn on the 108 dp adaptive-icon
+  grid and scaled into the 66 dp safe zone, so no launcher mask cuts it.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.88"
+        android:scaleY="0.88"
+        android:translateY="3">
+        <!-- Sky dome -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M22,64 A32,32 0,0 1,86,64"
+            android:strokeWidth="3"
+            android:strokeColor="#FF2F4466" />
+        <!-- Horizon -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M22,64 A32,11 0,1 0,86,64 A32,11 0,1 0,22,64 Z"
+            android:strokeWidth="3"
+            android:strokeColor="#FF8FA3BF" />
+        <!-- Dashed azimuth and altitude guides -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54,64 L56.69,65.32 M59.84,66.86 L62.53,68.17 M65.68,69.71 L68.37,71.03 M71.52,72.57 L72.4,73 L72.5,70.99 M72.67,67.49 L72.81,64.49 M72.98,61 L73.13,58 M73.3,54.5 L73.44,51.51 M73.61,48.01 L73.76,45.02 M73.93,41.52 L74,40"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2"
+            android:strokeColor="#FFE8ECF3" />
+        <!-- Pointing line -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54,64 L74,40"
+            android:strokeLineCap="round"
+            android:strokeWidth="4"
+            android:strokeColor="#FFFF5A5A" />
+        <!-- Observer -->
+        <path
+            android:fillColor="#FFE8ECF3"
+            android:pathData="M50.5,64 A3.5,3.5 0,1 0,57.5,64 A3.5,3.5 0,1 0,50.5,64 Z" />
+        <!-- Star -->
+        <path
+            android:fillColor="#FFFF5A5A"
+            android:pathData="M77,26 L78.6,31.4 L84,33 L78.6,34.6 L77,40 L75.4,34.6 L70,33 L75.4,31.4 Z" />
+    </group>
+</vector>

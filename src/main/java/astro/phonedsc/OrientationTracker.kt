@@ -36,6 +36,8 @@ class OrientationTracker(context: Context) : SensorEventListener {
     private val prefs = context.getSharedPreferences("calibration", Context.MODE_PRIVATE)
     private val rotation = FloatArray(9) // phone-to-world rotation matrix, row-major
     private val previous = FloatArray(4) // previous orientation quaternion (x, y, z, w)
+    private val world = FloatArray(3) // result of toWorld(), reused to avoid allocating 50 times a second
+    private val step = FloatArray(3) // rotation since the previous reading, reused likewise
     private var swing: FloatArray? = null // rotation summed during calibration, in phone axes; null otherwise
     private var calibrated = prefs.contains("y")
 
@@ -73,6 +75,11 @@ class OrientationTracker(context: Context) : SensorEventListener {
     /// Starts the calibration: from now on, every rotation of the phone is summed to find the altitude axis.
     fun startCalibration() {
         swing = FloatArray(3)
+    }
+
+    /// Abandons the calibration swing; the previous calibration is kept.
+    fun cancelCalibration() {
+        swing = null
     }
 
     /**
@@ -128,18 +135,19 @@ class OrientationTracker(context: Context) : SensorEventListener {
     private fun addRotationStep(sum: FloatArray, q: FloatArray) {
         val p = previous
         // Vector part of conj(p)·q: the step's rotation in phone axes, as half its angle along its axis.
-        val step = floatArrayOf(
-            p[3] * q[0] - p[0] * q[3] - p[1] * q[2] + p[2] * q[1],
-            p[3] * q[1] + p[0] * q[2] - p[1] * q[3] - p[2] * q[0],
-            p[3] * q[2] - p[0] * q[1] + p[1] * q[0] - p[2] * q[3],
-        )
+        step[0] = p[3] * q[0] - p[0] * q[3] - p[1] * q[2] + p[2] * q[1]
+        step[1] = p[3] * q[1] + p[0] * q[2] - p[1] * q[3] - p[2] * q[0]
+        step[2] = p[3] * q[2] - p[0] * q[1] + p[1] * q[0] - p[2] * q[3]
         // Swinging back reverses the step: flip it so every step adds along the same axis.
         val sign = if (dot(step, sum) < 0) -1f else 1f
         for (i in 0..2) sum[i] += sign * step[i]
     }
 
-    /// Rotates a vector from phone axes to world axes, using the latest reading.
-    private fun toWorld(v: FloatArray) = FloatArray(3) { i -> dot(rotation.copyOfRange(3 * i, 3 * i + 3), v) }
+    /// Rotates a vector from phone axes to world axes, using the latest reading; the result is overwritten by the next call.
+    private fun toWorld(v: FloatArray): FloatArray {
+        for (i in 0..2) world[i] = rotation[3 * i] * v[0] + rotation[3 * i + 1] * v[1] + rotation[3 * i + 2] * v[2]
+        return world
+    }
 
     /// Dot product of two 3D vectors.
     private fun dot(a: FloatArray, b: FloatArray) = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -156,7 +164,7 @@ class OrientationTracker(context: Context) : SensorEventListener {
 
     companion object {
         /// Minimum calibration swing, in degrees (up and back both count).
-        private const val MIN_SWING = 30.0
+        const val MIN_SWING = 30.0
 
         /// sin(10°): how far from horizontal the measured altitude axis may be (base or platform tilt).
         private const val MAX_AXIS_TILT = 0.17f

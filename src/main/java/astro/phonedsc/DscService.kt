@@ -72,7 +72,8 @@ class DscService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_compass)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(0xFFFF5A5A.toInt()) // the icon's red, used by Android for the notification's accent
             .setContentTitle("Phone DSC running")
             .setContentText("Port $PORT, ${BBoxServer.STEPS} steps per revolution")
             .setContentIntent(openApp)
