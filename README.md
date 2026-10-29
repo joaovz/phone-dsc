@@ -1,0 +1,62 @@
+# Phone DSC
+
+Turns an Android phone fixed to a telescope tube into digital setting circles for
+SkySafari. The phone's gyroscope and accelerometer measure where the tube points,
+and the app reports it to SkySafari as a "Basic Encoder System" over a local TCP
+connection, so SkySafari can run on the same phone.
+
+## How it works
+
+| File | Role |
+|---|---|
+| `OrientationTracker.kt` | Reads the game rotation vector (gyroscope + accelerometer, no magnetometer), computes the tube's altitude and azimuth, and runs the mounting calibration. |
+| `BBoxServer.kt` | Answers SkySafari's `Q` queries with encoder counts (BBox protocol, port 4030, 18000 steps per turn). |
+| `DscService.kt` | Runs both as a foreground service, so they keep working while SkySafari is in front. |
+| `MainActivity.kt` | Starts/stops the service and shows the live values. |
+
+Altitude is referenced to gravity and does not drift. Azimuth has an arbitrary
+zero and drifts slowly. SkySafari's star alignment absorbs both; re-align on a
+star near each target to cancel the drift.
+
+## Mounting and calibration
+
+Fix the phone rigidly on the tube, screen up, with its **top edge toward the
+sky end**. Small tilts of the phone matter in only one way:
+
+- rolled around the tube axis: no effect;
+- top edge raised or lowered relative to the tube: a constant altitude offset,
+  which star alignment absorbs like an encoder's arbitrary zero. On an
+  equatorial platform away from its centre it leaves a small error, mostly near
+  the zenith (about 0.3° per degree of raise at 7.5° platform tilt, up to
+  altitude 60°). A phone lying directly on a round tube has almost no raise;
+- top edge turned sideways: a pointing error that changes with altitude. The
+  calibration removes it.
+
+To calibrate (once per mounting; it is stored): tap **Calibrate**, swing the
+tube from near horizontal up to about 45° and back while keeping azimuth still,
+then tap **Done**. The app finds the altitude axis from the gyroscope and shows
+how far the top edge is turned from the tube. Calibrating twice should give
+nearly the same angle. On an equatorial platform, calibrate with the platform
+centred (level).
+
+## Use with SkySafari (Plus or Pro)
+
+1. Open Phone DSC and tap **Start**. A notification shows while it runs.
+2. In SkySafari's telescope setup, choose **Basic Encoder System** with an
+   **Alt-Az Push-To** mount, connect over Wi-Fi to **127.0.0.1**, port **4030**.
+   Turn off getting the encoder steps automatically and enter **18000** for both
+   axes. If SkySafari runs on another device, use the phone's Wi-Fi address shown
+   in the app.
+3. Connect and align on two stars, as with any encoder system.
+4. If the sky moves the wrong way along one axis, reverse that axis in SkySafari's
+   encoder settings.
+
+## Build
+
+Each push to `main` builds the APK on GitHub Actions and publishes it as the
+release **latest**: open that release on the phone and install
+`phone-dsc-debug.apk`. To build locally, run `./gradlew assembleDebug` with the
+Android SDK installed.
+
+The repository includes a debug signing key (`debug.keystore`), so every build
+is signed with the same key and installs over the previous one.

@@ -1,0 +1,33 @@
+# Builds the APK on every push to main and publishes it as the release "latest",
+# so it can be downloaded straight from the phone's browser.
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to publish the release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Publish as release "latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest build/outputs/apk/debug/phone-dsc-debug.apk \
+            --title "Latest build" --notes "Built from commit ${GITHUB_SHA::7}." --target "$GITHUB_SHA"
