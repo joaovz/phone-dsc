@@ -65,7 +65,7 @@ class MainActivity : Activity() {
     private lateinit var calibrate: Button
     private lateinit var finishRow: View
     private lateinit var done: Button
-    private lateinit var overlay: View
+    private lateinit var panelLayer: View // dimmed layer holding the help and about panels ("overlay" would clash with View.overlay)
     private lateinit var helpCard: View
     private lateinit var aboutCard: View
 
@@ -206,7 +206,7 @@ class MainActivity : Activity() {
             ui.text(14f, p.text2, value = "Version ${BuildConfig.VERSION_NAME}"),
             buttonRow(ui.button("GitHub page", ButtonStyle.TEXT) { openRepo() }, ui.button("Got it", ButtonStyle.TEXT) { show(Panel.NONE) }),
         )
-        overlay = FrameLayout(this).apply {
+        panelLayer = FrameLayout(this).apply {
             setBackgroundColor(p.scrim)
             setOnClickListener { show(Panel.NONE) } // tapping outside the panel closes it
             val margin = ui.dp(20)
@@ -223,7 +223,7 @@ class MainActivity : Activity() {
             setBackgroundColor(p.bg)
             fitsSystemWindows = true // keeps the content clear of the status and navigation bars
             addView(ScrollView(this@MainActivity).apply { addView(content) })
-            addView(overlay)
+            addView(panelLayer)
         })
         show(panel)
         styleSystemBars(p)
@@ -318,7 +318,7 @@ class MainActivity : Activity() {
     /// Shows one panel over the screen, or none.
     private fun show(shown: Panel) {
         panel = shown
-        overlay.visibility = visibleIf(shown != Panel.NONE)
+        panelLayer.visibility = visibleIf(shown != Panel.NONE)
         helpCard.visibility = visibleIf(shown == Panel.HELP)
         aboutCard.visibility = visibleIf(shown == Panel.ABOUT)
     }
