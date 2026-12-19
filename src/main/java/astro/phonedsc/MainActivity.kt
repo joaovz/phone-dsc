@@ -19,6 +19,7 @@ import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.TypefaceSpan
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsetsController
 import android.widget.Button
@@ -26,6 +27,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.util.Locale
@@ -42,6 +45,7 @@ class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("ui", MODE_PRIVATE) }
     private lateinit var ui: Ui
     private var panel = Panel.NONE
+    private var backCaught = false // whether closePanel is registered (Android 13+)
     private var calibrationProblem: String? = null
     private var shownRunning: Boolean? = null // service state the start/stop button shows
     private var wifiAddresses = ""
@@ -71,6 +75,9 @@ class MainActivity : Activity() {
 
     /// Which panel covers the screen.
     private enum class Panel { NONE, HELP, ABOUT }
+
+    /// Android 13+: closes the open panel on back. Created only there, so older Androids never load the class.
+    private val closePanel by lazy { OnBackInvokedCallback { show(Panel.NONE) } }
 
     /// Refreshes the screen five times per second while it is visible.
     private val refresh = object : Runnable {
@@ -105,10 +112,18 @@ class MainActivity : Activity() {
         handler.removeCallbacks(refresh)
     }
 
-    /// The back gesture closes the help or about panel first.
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun onBackPressed() {
-        if (panel != Panel.NONE) show(Panel.NONE) else super.onBackPressed()
+    /**
+     * @brief Before Android 13, back arrives as a key: it closes an open panel before leaving the app.
+     * @param keyCode the key released.
+     * @param event   the key event.
+     * @return true if the key was handled here.
+     */
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (Build.VERSION.SDK_INT < 33 && keyCode == KeyEvent.KEYCODE_BACK && panel != Panel.NONE) {
+            show(Panel.NONE)
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
     }
 
     /// Builds the whole screen in the current theme: red night mode, or the phone's light or dark theme.
@@ -317,6 +332,12 @@ class MainActivity : Activity() {
 
     /// Shows one panel over the screen, or none.
     private fun show(shown: Panel) {
+        // Android 13+: catch back only while a panel is open; otherwise the system leaves the app, with its back animation.
+        if (Build.VERSION.SDK_INT >= 33 && (shown != Panel.NONE) != backCaught) {
+            backCaught = shown != Panel.NONE
+            if (backCaught) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, closePanel)
+            else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(closePanel)
+        }
         panel = shown
         panelLayer.visibility = visibleIf(shown != Panel.NONE)
         helpCard.visibility = visibleIf(shown == Panel.HELP)

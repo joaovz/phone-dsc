@@ -10,7 +10,9 @@
     <!-- Keep the sensors running if the screen turns off -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- enableOnBackInvokedCallback: Android 13+ delivers back to OnBackInvokedCallback (see MainActivity.show) -->
     <application
+        android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="Phone DSC"
         android:theme="@android:style/Theme.Material.NoActionBar">

@@ -1,5 +1,6 @@
-# Builds the APK on every push to main and publishes it as the release "latest",
-# so it can be downloaded straight from the phone's browser.
+# Builds the APK on every push to main and publishes it as a release tagged v0.N.
+# GitHub marks the newest one Latest, so .../releases/latest/download/phone-dsc-release.apk
+# always downloads the newest APK, straight from the phone's browser.
 name: Build APK
 
 on:
@@ -26,11 +27,10 @@ jobs:
       - name: Build
         run: chmod +x gradlew && ./gradlew assembleRelease
 
-      - name: Publish as release "latest"
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="0.$(git rev-list --count HEAD)"
-          gh release delete latest --cleanup-tag --yes || true
-          gh release create latest build/outputs/apk/release/phone-dsc-release.apk \
+          gh release create "v$version" build/outputs/apk/release/phone-dsc-release.apk \
             --title "Phone DSC $version" --notes "Built from commit ${GITHUB_SHA::7}." --target "$GITHUB_SHA"

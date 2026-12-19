@@ -60,9 +60,9 @@ centred (level).
 
 ## Build
 
-Each push to `main` builds the APK on GitHub Actions and publishes it as the
-release **latest**: open that release on the phone and install
-`phone-dsc-release.apk`. It is a release build shrunk by R8, so it stays tiny.
+Each push to `main` builds the APK on GitHub Actions and publishes it as a new
+release, tagged `v0.N`. Open the release marked **Latest** on the phone and
+install `phone-dsc-release.apk`. It is a release build shrunk by R8, so it stays tiny.
 To build locally, run `./gradlew assembleRelease` with the Android SDK installed.
 
 The version is 0.N, where N is the number of commits, so every published build
