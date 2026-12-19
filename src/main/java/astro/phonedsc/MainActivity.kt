@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -30,7 +31,7 @@ import java.net.NetworkInterface
 import java.util.Locale
 
 /**
- * @brief The app's only screen: server, pointing and calibration cards, night mode and help.
+ * @brief The app's only screen: server, pointing and calibration cards, night mode, help and about.
  *
  * The screen only displays and forwards taps; the work happens in DscService,
  * which keeps running after you switch to SkySafari. While the screen is
@@ -40,7 +41,7 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("ui", MODE_PRIVATE) }
     private lateinit var ui: Ui
-    private var helpOpen = false
+    private var panel = Panel.NONE
     private var calibrationProblem: String? = null
     private var shownRunning: Boolean? = null // service state the start/stop button shows
     private var wifiAddresses = ""
@@ -64,7 +65,12 @@ class MainActivity : Activity() {
     private lateinit var calibrate: Button
     private lateinit var finishRow: View
     private lateinit var done: Button
-    private lateinit var help: View
+    private lateinit var overlay: View
+    private lateinit var helpCard: View
+    private lateinit var aboutCard: View
+
+    /// Which panel covers the screen.
+    private enum class Panel { NONE, HELP, ABOUT }
 
     /// Refreshes the screen five times per second while it is visible.
     private val refresh = object : Runnable {
@@ -76,7 +82,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        helpOpen = savedInstanceState?.getBoolean("help") ?: false
+        panel = savedInstanceState?.getString("panel")?.let(Panel::valueOf) ?: Panel.NONE
         buildScreen()
         // Android 13+ hides the service's notification unless notifications are allowed.
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -86,7 +92,7 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean("help", helpOpen) // survives the rebuild when the system theme changes
+        outState.putString("panel", panel.name) // survives the rebuild when the system theme changes
     }
 
     override fun onResume() {
@@ -99,10 +105,10 @@ class MainActivity : Activity() {
         handler.removeCallbacks(refresh)
     }
 
-    /// The back gesture closes the help panel first.
+    /// The back gesture closes the help or about panel first.
     @Suppress("OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
-        if (helpOpen) showHelp(false) else super.onBackPressed()
+        if (panel != Panel.NONE) show(Panel.NONE) else super.onBackPressed()
     }
 
     /// Builds the whole screen in the current theme: red night mode, or the phone's light or dark theme.
@@ -116,7 +122,7 @@ class MainActivity : Activity() {
         val header = ui.stack(false, 4,
             ui.text(22f, p.text, ui.medium, "Phone DSC").grow(),
             ui.iconButton(R.drawable.ic_moon, "Night mode", night) { toggleNight() },
-            ui.iconButton(R.drawable.ic_help, "Help", false) { showHelp(true) },
+            ui.iconButton(R.drawable.ic_help, "Help", false) { show(Panel.HELP) },
         ).apply { setPadding(ui.dp(4), 0, 0, 0) }
 
         statusDot = ui.dot(p.accent)
@@ -141,8 +147,7 @@ class MainActivity : Activity() {
         azimuth = ui.readout()
         val pointingCard = ui.card(0, ui.columns(16,
             ui.stack(true, 4, ui.label("Altitude"), altitude, ui.text(12f, p.text2, value = "above the horizon")),
-            ui.stack(true, 4, ui.stack(false, 6, ui.label("Azimuth"), ui.chip("RELATIVE")), azimuth,
-                ui.text(12f, p.text2, value = "arbitrary zero")),
+            ui.stack(true, 4, ui.label("Azimuth"), azimuth, ui.text(12f, p.text2, value = "relative, arbitrary zero")),
         ))
 
         calibrationChip = ui.chip("")
@@ -177,28 +182,38 @@ class MainActivity : Activity() {
             calibrationText, progress, calibrateRow, finishRow,
         )
 
-        val helpPanel = ui.card(14,
+        helpCard = panelCard(
             ui.text(20f, p.text, ui.medium, "How to use"),
-            helpStep(1, "Mount.", "Fix the phone on the tube, screen up, top edge toward the sky end."),
-            helpStep(2, "Start.", "Tap Start. A notification shows while it runs, so you can switch to SkySafari."),
-            helpStep(3, "Set up SkySafari.", "Basic Encoder System, Alt-Az Push-To, Wi-Fi address 127.0.0.1, " +
+            helpStep(1, "Mount.", "Fix the phone on the telescope tube, screen up, with its top edge toward the sky end."),
+            helpStep(2, "Start.", "Tap Start. A notification shows while the app runs, so you can switch to SkySafari."),
+            helpStep(3, "Calibrate.", "Once per mounting: tap Calibrate, swing the telescope from near horizontal up to " +
+                "about 45° and back without turning it in azimuth, then tap Done."),
+            helpStep(4, "Connect SkySafari.", "Choose Basic Encoder System, Alt-Az Push-To, Wi-Fi address 127.0.0.1, " +
                 "port ${DscService.PORT}. Turn off automatic encoder steps and enter ${BBoxServer.STEPS} for both axes."),
-            helpStep(4, "Align.", "Align on two stars. Azimuth drifts slowly, so re-align on a star near each target."),
-            helpStep(5, "Calibrate.", "Once per mounting: tap Calibrate, swing the tube in altitude, then tap Done."),
-            ui.text(14f, p.text2, value = "The moon button turns the red night colors on and off.").apply { setLineSpacing(0f, 1.3f) },
-            ui.stack(false, 0, ui.button("Got it", ButtonStyle.TEXT) { showHelp(false) }).apply { gravity = Gravity.END },
-        ).apply {
-            background = ui.shape(p.surface, 24, p.outline)
-            isClickable = true // taps on the panel itself don't close it
-        }
-        help = FrameLayout(this).apply {
+            helpStep(5, "Align.", "Point the telescope at a known star and align on it in SkySafari; one star is enough. " +
+                "Azimuth drifts slowly, so before each new target, restart the alignment on a star near it."),
+            paragraph("The moon button turns the red night colors on and off."),
+            buttonRow(ui.button("About", ButtonStyle.TEXT) { show(Panel.ABOUT) }, ui.button("Got it", ButtonStyle.TEXT) { show(Panel.NONE) }),
+        )
+        aboutCard = panelCard(
+            ui.text(20f, p.text, ui.medium, "About Phone DSC"),
+            paragraph("Phone DSC turns your phone into digital setting circles (DSC) for SkySafari. DSCs are angle sensors " +
+                "on a telescope's two axes that tell a planetarium app where the telescope points, so you can push it to " +
+                "any object. Here the phone itself is the sensor: its gyroscope and accelerometer measure the telescope's " +
+                "altitude and azimuth, and the app reports them to SkySafari as a basic encoder system. It doesn't use " +
+                "the compass, which metal and motors disturb; the price is a slow drift in azimuth, which re-aligning on " +
+                "a star near each target removes."),
+            ui.text(14f, p.text2, value = "Version ${BuildConfig.VERSION_NAME}"),
+            buttonRow(ui.button("GitHub page", ButtonStyle.TEXT) { openRepo() }, ui.button("Got it", ButtonStyle.TEXT) { show(Panel.NONE) }),
+        )
+        overlay = FrameLayout(this).apply {
             setBackgroundColor(p.scrim)
-            setOnClickListener { showHelp(false) } // tapping outside the panel closes it
+            setOnClickListener { show(Panel.NONE) } // tapping outside the panel closes it
             val margin = ui.dp(20)
-            addView(ScrollView(this@MainActivity).apply { addView(helpPanel) },
+            // Each panel fits a portrait screen without scrolling; the scroll view only matters in landscape.
+            addView(ScrollView(this@MainActivity).apply { addView(ui.stack(true, 0, helpCard, aboutCard)) },
                 FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
                     .apply { setMargins(margin, margin, margin, margin) })
-            visibility = if (helpOpen) View.VISIBLE else View.GONE
         }
 
         val content = ui.stack(true, 12, header, serverCard, pointingCard, calibrationCard).apply {
@@ -208,8 +223,9 @@ class MainActivity : Activity() {
             setBackgroundColor(p.bg)
             fitsSystemWindows = true // keeps the content clear of the status and navigation bars
             addView(ScrollView(this@MainActivity).apply { addView(content) })
-            addView(help)
+            addView(overlay)
         })
+        show(panel)
         styleSystemBars(p)
         render()
     }
@@ -223,11 +239,14 @@ class MainActivity : Activity() {
         // Server card
         (statusDot.background as GradientDrawable).setColor(if (service == null) p.outlineStrong else p.accent)
         statusTitle.text = if (service == null) "Stopped" else "Running"
+        val sinceQuery = service?.server?.lastQueryNanos?.let { (System.nanoTime() - it) / 1_000_000_000 } // seconds
         statusDetail.text = when {
             service == null -> "Tap Start, then connect SkySafari"
             service.problem != null -> service.problem
-            service.server.clientCount > 0 -> "SkySafari connected"
-            else -> "Waiting for SkySafari"
+            sinceQuery == null -> "Waiting for SkySafari"
+            sinceQuery < 3 -> "SkySafari connected" // a reading in the last 3 s counts as connected
+            sinceQuery < 60 -> "Last SkySafari reading $sinceQuery s ago"
+            else -> "Last SkySafari reading ${sinceQuery / 60} min ago"
         }
         if (shownRunning != (service != null)) { // restyle only on change: it creates new drawables
             shownRunning = service != null
@@ -261,10 +280,10 @@ class MainActivity : Activity() {
         calibrationChip.visibility = visibleIf(tracker != null)
         calibrationText.text = when {
             tracker == null -> "Start the server to calibrate."
-            swing != null -> "Swing the tube from near horizontal up to about 45° and back. Keep azimuth still."
+            swing != null -> "Swing the telescope from near horizontal up to about 45° and back. Keep azimuth still."
             else -> calibrationProblem
-                ?: mounting?.let { "Top edge turned %.2f° sideways from the tube. Calibrate again after remounting the phone.".format(Locale.US, it) }
-                ?: "The top edge is assumed parallel to the tube. Calibrate to measure it."
+                ?: mounting?.let { "Top edge turned %.2f° sideways from the telescope tube. Calibrate again after remounting the phone.".format(Locale.US, it) }
+                ?: "The top edge is assumed parallel to the telescope tube. Calibrate to measure it."
         }
         progress.visibility = visibleIf(swing != null)
         finishRow.visibility = visibleIf(swing != null)
@@ -296,10 +315,17 @@ class MainActivity : Activity() {
         buildScreen()
     }
 
-    /// Opens or closes the help panel.
-    private fun showHelp(open: Boolean) {
-        helpOpen = open
-        help.visibility = visibleIf(open)
+    /// Shows one panel over the screen, or none.
+    private fun show(shown: Panel) {
+        panel = shown
+        overlay.visibility = visibleIf(shown != Panel.NONE)
+        helpCard.visibility = visibleIf(shown == Panel.HELP)
+        aboutCard.visibility = visibleIf(shown == Panel.ABOUT)
+    }
+
+    /// Opens the project's GitHub page in the browser; without a browser, nothing happens.
+    private fun openRepo() {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) }
     }
 
     /**
@@ -335,6 +361,22 @@ class MainActivity : Activity() {
             .apply { setLineSpacing(0f, 1.3f) }
     }
 
+    /**
+     * @brief Rounded card for the help or about panel; taps on it don't close the panel.
+     * @param children the views, top to bottom.
+     * @return the card.
+     */
+    private fun panelCard(vararg children: View) = ui.card(14, *children).apply {
+        background = ui.shape(ui.p.surface, 24, ui.p.outline)
+        isClickable = true
+    }
+
+    /// Body text of a panel.
+    private fun paragraph(value: String) = ui.text(14f, ui.p.text2, value = value).apply { setLineSpacing(0f, 1.3f) }
+
+    /// Row with one button at each end.
+    private fun buttonRow(left: View, right: View) = ui.stack(false, 0, left, View(this).grow(), right)
+
     /// VISIBLE or GONE.
     private fun visibleIf(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
 
@@ -347,4 +389,8 @@ class MainActivity : Activity() {
         .flatMap { it.inetAddresses.toList() }
         .filterIsInstance<Inet4Address>()
         .joinToString { it.hostAddress ?: "?" }
+
+    companion object {
+        private const val REPO_URL = "https://github.com/joaovz/phone-dsc"
+    }
 }

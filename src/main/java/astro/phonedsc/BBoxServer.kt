@@ -27,8 +27,10 @@ class BBoxServer(private val port: Int, private val tracker: OrientationTracker)
     @Volatile var error: String? = null
         private set
 
-    /// Number of SkySafari connections currently open.
-    val clientCount get() = clients.size
+    /// System.nanoTime() of SkySafari's last query, or null if none yet. SkySafari opens a new
+    /// connection for each reading, so this, not the number of open connections, shows it is reading.
+    @Volatile var lastQueryNanos: Long? = null
+        private set
 
     /// Opens the port and accepts connections, on a background thread (Android forbids network work on the UI thread).
     fun start() {
@@ -68,7 +70,10 @@ class BBoxServer(private val port: Int, private val tracker: OrientationTracker)
                 val output = it.getOutputStream()
                 while (true) when (input.read()) {
                     -1 -> break
-                    'Q'.code -> output.write(reply())
+                    'Q'.code -> {
+                        lastQueryNanos = System.nanoTime()
+                        output.write(reply())
+                    }
                 }
             }
         } catch (e: IOException) {

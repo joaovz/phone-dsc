@@ -96,12 +96,12 @@ class OrientationTracker(context: Context) : SensorEventListener {
         val axis = swing ?: return null
         swing = null
         if (Math.toDegrees(2.0 * length(axis)) < MIN_SWING) {
-            return "Swing too small: move the tube at least ${MIN_SWING.toInt()}° in altitude."
+            return "Swing too small: move the telescope at least ${MIN_SWING.toInt()}° in altitude."
         }
         normalize(axis)
         // The altitude axis is about horizontal: a steep axis means the tube also turned in azimuth.
         if (abs(toWorld(axis)[2]) > MAX_AXIS_TILT) {
-            return "The tube also turned in azimuth. Try again, keeping azimuth still."
+            return "The telescope also turned in azimuth. Try again, keeping azimuth still."
         }
         val y = axis[1]
         tube = normalize(floatArrayOf(-y * axis[0], 1 - y * y, -y * axis[2])) // top edge minus its part along the axis

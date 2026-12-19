@@ -4,6 +4,11 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.0.21"
 }
 
+// Version 0.N, N = number of commits, so every published build has a new, higher version (1 outside a git checkout).
+val commits = runCatching {
+    providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }.standardOutput.asText.get().trim().toInt()
+}.getOrDefault(1)
+
 android {
     namespace = "astro.phonedsc"
     compileSdk = 35
@@ -12,9 +17,11 @@ android {
         applicationId = "astro.phonedsc"
         minSdk = 26 // Android 8.0: notification channels and foreground services without compat code
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = commits
+        versionName = "0.$commits"
     }
+
+    buildFeatures { buildConfig = true } // BuildConfig.VERSION_NAME, shown in the about panel
 
     // A fixed debug key, so each new build installs over the previous one.
     signingConfigs {
