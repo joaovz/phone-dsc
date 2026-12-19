@@ -142,7 +142,7 @@ class MainActivity : Activity() {
 
         statusDot = ui.dot(p.accent)
         statusTitle = ui.text(17f, p.text, ui.medium)
-        statusDetail = ui.text(14f, p.text2)
+        statusDetail = ui.text(14f, p.text2).apply { minLines = 2 } // the card keeps its size as the status changes
         startStop = ui.button("Start", ButtonStyle.FILLED) { toggleService() }
         wifi = ui.text(12f, p.text2)
         val serverCard = ui.card(14,
@@ -204,7 +204,8 @@ class MainActivity : Activity() {
             helpStep(3, "Calibrate.", "Once per mounting: tap Calibrate, swing the telescope from near horizontal up to " +
                 "about 45° and back without turning it in azimuth, then tap Done."),
             helpStep(4, "Connect SkySafari.", "Choose Basic Encoder System, Alt-Az Push-To, Wi-Fi address 127.0.0.1, " +
-                "port ${DscService.PORT}. Turn off automatic encoder steps and enter ${BBoxServer.STEPS} for both axes."),
+                "port ${DscService.PORT}. Turn off automatic encoder steps and enter ${BBoxServer.STEPS} for both axes. " +
+                "Save this as a SkySafari preset to reuse it next time."),
             helpStep(5, "Align.", "Point the telescope at a known star and align on it in SkySafari; one star is enough. " +
                 "Azimuth drifts slowly, so before each new target, restart the alignment on a star near it."),
             paragraph("The moon button turns the red night colors on and off."),

@@ -51,7 +51,7 @@ centred (level).
    **Alt-Az Push-To** mount, connect over Wi-Fi to **127.0.0.1**, port **4030**.
    Turn off getting the encoder steps automatically and enter **18000** for both
    axes. If SkySafari runs on another device, use the phone's Wi-Fi address shown
-   in the app.
+   in the app. Save this as a SkySafari preset to reuse it next time.
 4. Connect, point the telescope at a known star and align on it; one star is
    enough. Before each new target, restart the alignment on a star near it,
    which cancels the azimuth drift.
@@ -70,3 +70,34 @@ has a new, higher version. The about panel and the release title show it.
 
 The repository includes a debug signing key (`debug.keystore`), so every build
 is signed with the same key and installs over the previous one.
+
+## Similar projects
+
+Thanks to [SkEye](https://play.google.com/store/apps/details?id=com.lavadip.skeye)
+and [AstroHopper](https://artyom-beilis.github.io/astrohopper.html) (formerly
+SkyHopper), which gave the idea for Phone DSC: SkEye is an Android planetarium
+with a push-to mode for a phone strapped to the telescope, and AstroHopper is a
+free, open-source web app that follows the telescope with the phone's gyroscope
+and gravity sensors.
+
+Other phone apps that use the phone's motion sensors:
+
+- [PushToCam for Telescope](https://apps.apple.com/app/id1639616441) (iOS): phone attached along the telescope tube, aligned on a bright star.
+- [Ten Push](https://github.com/TenTelescopes/ten-push): free, MIT-licensed push-to web app (beta) for a phone riding on the telescope.
+- [EZ PUSH-TO](https://apps.apple.com/app/id1500340494) (iOS): sky map for Bluetooth encoders that falls back to the phone's compass and gravity sensor.
+
+Phone apps that plate-solve with the camera:
+
+- [StarSense Explorer](https://www.celestron.com/pages/starsense-explorer-technology) (Celestron): app and phone dock with a mirror, sold with StarSense Explorer telescopes.
+- [AstroHelm](https://astrohelm.app/): on-device plate solving with a phone mounted on the telescope.
+- [AstroFinder](https://www.santangeli.net/astrofinder/) (iOS, Android in testing): gyroscope pointing combined with plate solving.
+
+Sensor boxes for the telescope:
+
+- [vlaDSC](https://github.com/vlaate/vladsc): accelerometer and compass (LSM303) sending to SkySafari over Wi-Fi.
+- [IMU DSC](https://github.com/xray-realstarry/imudsc): ESP32 with a BNO086 IMU, emulating the BBox protocol for SkySafari over Wi-Fi.
+- [avarakin/DSC](https://github.com/avarakin/DSC): encoderless DSC with a BNO055 smart sensor stuck to the tube.
+- [Push-To Air](https://pushtoair.com/): commercial wireless DSC for SkySafari, using a gyroscope and a geomagnetic sensor.
+
+The BBox protocol details come from [Project Pluto](https://projectpluto.com/encoders.htm)
+and the [TeensyDSC wiki](https://github.com/synfinatic/teensy-dsc/wiki).
