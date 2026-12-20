@@ -91,10 +91,6 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         panel = savedInstanceState?.getString("panel")?.let(Panel::valueOf) ?: Panel.NONE
         buildScreen()
-        // Android 13+ hides the service's notification unless notifications are allowed.
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -137,7 +133,7 @@ class MainActivity : Activity() {
         val header = ui.stack(false, 4,
             ui.text(22f, p.text, ui.medium, "Phone DSC").grow(),
             ui.iconButton(R.drawable.ic_moon, "Night mode", night) { toggleNight() },
-            ui.iconButton(R.drawable.ic_help, "Help", false) { show(Panel.HELP) },
+            ui.iconButton(R.drawable.ic_help, "Help", null) { show(Panel.HELP) },
         ).apply { setPadding(ui.dp(4), 0, 0, 0) }
 
         statusDot = ui.dot(p.accent)
@@ -321,8 +317,23 @@ class MainActivity : Activity() {
 
     /** Starts the DSC service if it is stopped, stops it otherwise. */
     private fun toggleService() {
-        val intent = Intent(this, DscService::class.java)
-        if (DscService.running == null) startForegroundService(intent) else stopService(intent)
+        when {
+            DscService.running != null -> stopService(Intent(this, DscService::class.java))
+            // Android 13+ hides the service's notification unless notifications are allowed: ask first.
+            Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ->
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+            else -> startDsc()
+        }
+    }
+
+    /** Starts the DSC once the notification permission is answered: it works either way, only the notification needs it. */
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) =
+        startDsc()
+
+    /** Starts the DSC service. */
+    private fun startDsc() {
+        startForegroundService(Intent(this, DscService::class.java))
     }
 
     /** Switches the red night colors on or off and rebuilds the screen in the new theme. */

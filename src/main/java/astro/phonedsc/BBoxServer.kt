@@ -47,7 +47,7 @@ class BBoxServer(private val port: Int, private val tracker: OrientationTracker)
                     thread(name = "bbox-client") { serve(client) }
                 }
             } catch (e: IOException) {
-                if (!socket.isClosed) error = e.message // otherwise stop() closed it: not an error
+                if (!socket.isClosed) error = e.message ?: e.toString() // otherwise stop() closed it: not an error
             } finally {
                 socket.close()
             }

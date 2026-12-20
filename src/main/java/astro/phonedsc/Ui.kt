@@ -7,6 +7,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -194,8 +195,8 @@ class Ui(private val context: Context, val p: Palette) {
         stateListAnimator = null // no raised shadow
         minWidth = 0
         minimumWidth = 0
-        minHeight = dp(44)
-        minimumHeight = dp(44)
+        minHeight = dp(48) // Android's minimum touch target
+        minimumHeight = dp(48)
         restyle(this, style)
         setOnClickListener { onClick() }
     }
@@ -222,16 +223,18 @@ class Ui(private val context: Context, val p: Palette) {
      * Round 48 dp button showing an icon.
      * @param icon        drawable resource.
      * @param description what it does, for screen readers.
-     * @param highlighted true to draw a filled circle behind the icon (an "on" state).
+     * @param on          for an on/off button, its state: on draws a filled circle behind the icon, and
+     *                    screen readers say "On" or "Off" (Android 11+); null for a plain button.
      * @param onClick     action on tap.
      * @return the button.
      */
-    fun iconButton(icon: Int, description: String, highlighted: Boolean, onClick: () -> Unit) =
+    fun iconButton(icon: Int, description: String, on: Boolean?, onClick: () -> Unit) =
         ImageButton(context).apply {
             setImageResource(icon)
             imageTintList = ColorStateList.valueOf(p.icon)
             contentDescription = description
-            background = pressable(shape(if (highlighted) p.chip else Color.TRANSPARENT, 24), 24)
+            if (on != null && Build.VERSION.SDK_INT >= 30) stateDescription = if (on) "On" else "Off"
+            background = pressable(shape(if (on == true) p.chip else Color.TRANSPARENT, 24), 24)
             layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
             setOnClickListener { onClick() }
         }
