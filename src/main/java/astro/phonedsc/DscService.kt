@@ -10,7 +10,7 @@ import android.os.IBinder
 import android.os.PowerManager
 
 /**
- * @brief Foreground service that runs the orientation tracker and the BBox server.
+ * Foreground service that runs the orientation tracker and the BBox server.
  *
  * Android stops sending continuous sensor data to apps in the background. A
  * foreground service (the one with the persistent notification) does not count
@@ -19,18 +19,18 @@ import android.os.PowerManager
  * keeps following the tube.
  */
 class DscService : Service() {
-    /// Source of the tube's altitude and azimuth.
+    /** Source of the tube's altitude and azimuth. */
     lateinit var tracker: OrientationTracker
         private set
 
-    /// Server SkySafari connects to.
+    /** Server SkySafari connects to. */
     lateinit var server: BBoxServer
         private set
 
     private var sensorMissing = false
     private lateinit var wakeLock: PowerManager.WakeLock
 
-    /// Why the DSC is not working, or null if it is.
+    /** Why the DSC is not working, or null if it is. */
     val problem: String?
         get() = when {
             sensorMissing -> "This phone has no gyroscope-based rotation sensor."
@@ -62,7 +62,7 @@ class DscService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     /**
-     * @brief Builds the persistent notification a foreground service must show.
+     * Builds the persistent notification a foreground service must show.
      * @return the notification; tapping it opens the app.
      */
     private fun buildNotification(): Notification {
@@ -82,12 +82,12 @@ class DscService : Service() {
     }
 
     companion object {
-        /// TCP port SkySafari connects to (its default for Wi-Fi telescopes).
+        /** TCP port SkySafari connects to (its default for Wi-Fi telescopes). */
         const val PORT = 4030
         private const val CHANNEL_ID = "dsc"
         private const val NOTIFICATION_ID = 1
 
-        /// The running service, or null when stopped; MainActivity reads it for its display.
+        /** The running service, or null when stopped; MainActivity reads it for its display. */
         @Volatile var running: DscService? = null
             private set
     }

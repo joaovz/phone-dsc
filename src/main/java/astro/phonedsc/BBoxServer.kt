@@ -10,11 +10,12 @@ import kotlin.concurrent.thread
 import kotlin.math.roundToInt
 
 /**
- * @brief TCP server that answers SkySafari as a "Basic Encoder System" (BBox protocol).
+ * TCP server that answers SkySafari as a "Basic Encoder System" (BBox protocol).
  *
- * SkySafari only sends the byte 'Q'. The reply holds both encoder counts,
- * azimuth first, each as a sign plus five digits, separated by a tab and ended
- * by a carriage return, e.g. "+04512\t+01297\r". Other bytes are ignored.
+ * SkySafari asks for the position with the byte 'Q'. The reply holds both encoder
+ * counts, azimuth first, each as a sign plus five digits, separated by a tab and
+ * ended by a carriage return, e.g. "+04512\t+01297\r". Other bytes are ignored, so
+ * the steps per revolution are entered in SkySafari rather than read from the app.
  *
  * @param port    TCP port to listen on (SkySafari's default is 4030).
  * @param tracker source of the tube's altitude and azimuth.
@@ -23,16 +24,18 @@ class BBoxServer(private val port: Int, private val tracker: OrientationTracker)
     private var listener: ServerSocket? = null
     private val clients: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
 
-    /// Why the port could not be opened, or null if it is open.
+    /** Why the port could not be opened, or null if it is open. */
     @Volatile var error: String? = null
         private set
 
-    /// System.nanoTime() of SkySafari's last query, or null if none yet. SkySafari opens a new
-    /// connection for each reading, so this, not the number of open connections, shows it is reading.
+    /**
+     * System.nanoTime() of SkySafari's last query, or null if none yet. SkySafari opens a new
+     * connection for each reading, so this, not the number of open connections, shows it is reading.
+     */
     @Volatile var lastQueryNanos: Long? = null
         private set
 
-    /// Opens the port and accepts connections, on a background thread (Android forbids network work on the UI thread).
+    /** Opens the port and accepts connections, on a background thread (Android forbids network work on the UI thread). */
     fun start() {
         val socket = ServerSocket().also { listener = it }
         thread(name = "bbox-accept") {
@@ -51,14 +54,14 @@ class BBoxServer(private val port: Int, private val tracker: OrientationTracker)
         }
     }
 
-    /// Closes the port and every open connection.
+    /** Closes the port and every open connection. */
     fun stop() {
         listener?.close()
         clients.forEach { it.close() }
     }
 
     /**
-     * @brief Answers one connection's queries until it closes.
+     * Answers one connection's queries until it closes.
      * @param client the connected socket.
      */
     private fun serve(client: Socket) {
@@ -84,7 +87,7 @@ class BBoxServer(private val port: Int, private val tracker: OrientationTracker)
     }
 
     /**
-     * @brief Builds the reply to 'Q' from the current orientation.
+     * Builds the reply to 'Q' from the current orientation.
      * @return the ASCII bytes "+AAAAA\t+BBBBB\r" (azimuth, altitude).
      */
     private fun reply(): ByteArray =
@@ -92,7 +95,7 @@ class BBoxServer(private val port: Int, private val tracker: OrientationTracker)
             .toByteArray(Charsets.US_ASCII)
 
     /**
-     * @brief Converts an angle to encoder counts.
+     * Converts an angle to encoder counts.
      * @param degrees angle in degrees; NaN (no reading yet) gives 0.
      * @return counts in [0, STEPS).
      */
@@ -100,7 +103,7 @@ class BBoxServer(private val port: Int, private val tracker: OrientationTracker)
         if (degrees.isNaN()) 0 else Math.floorMod((degrees / 360 * STEPS).roundToInt(), STEPS)
 
     companion object {
-        /// Encoder steps per revolution, to be entered in SkySafari: 0.02° per step.
+        /** Encoder steps per revolution, to be entered in SkySafari: 0.02° per step. */
         const val STEPS = 18000
     }
 }

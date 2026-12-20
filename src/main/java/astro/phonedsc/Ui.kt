@@ -15,13 +15,16 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * @brief The colors of one theme.
+ * The colors of one theme.
  *
  * NIGHT is red on black to keep the eyes dark-adapted; LIGHT and DARK follow
  * the phone's system theme.
+ *
+ * @property light true when the background is light, so the status bar icons must be dark.
+ * @property text2 secondary text, dimmer than [text].
  */
 class Palette(
-    val light: Boolean, ///< true when the background is light (status bar icons must be dark)
+    val light: Boolean,
     val bg: Int,
     val surface: Int,
     val outline: Int,
@@ -61,14 +64,14 @@ class Palette(
     }
 }
 
-/// How a button is drawn: solid, outlined, or text only.
+/** How a button is drawn: solid, outlined, or text only. */
 enum class ButtonStyle { FILLED, OUTLINED, TEXT }
 
-/// Makes a view take the remaining width of its row; returns it for chaining.
+/** Makes a view take the remaining width of its row; returns it for chaining. */
 fun <T : View> T.grow(): T = apply { layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f) }
 
 /**
- * @brief Creates the app's views in one theme: text, cards, stacks, buttons and chips.
+ * Creates the app's views in one theme: text, cards, stacks, buttons and chips.
  *
  * Plain Android views styled in code, so the app needs no UI library and stays tiny.
  *
@@ -78,14 +81,14 @@ fun <T : View> T.grow(): T = apply { layoutParams = LinearLayout.LayoutParams(0,
 class Ui(private val context: Context, val p: Palette) {
     private val density = context.resources.displayMetrics.density
 
-    /// Medium-weight (500) system font, for titles and buttons.
+    /** Medium-weight (500) system font, for titles and buttons. */
     val medium: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
-    /// Converts density-independent pixels to pixels.
+    /** Converts density-independent pixels to pixels. */
     fun dp(value: Int) = (value * density + 0.5f).toInt()
 
     /**
-     * @brief Creates a text view.
+     * Creates a text view.
      * @param size     text size in sp.
      * @param color    text color.
      * @param typeface font.
@@ -100,14 +103,14 @@ class Ui(private val context: Context, val p: Palette) {
             text = value
         }
 
-    /// Small upper-case caption shown above a value.
+    /** Small upper-case caption shown above a value. */
     fun label(value: String) = text(11f, p.text2, medium, value.uppercase()).apply { letterSpacing = 0.08f }
 
-    /// Large monospaced readout.
+    /** Large monospaced readout. */
     fun readout() = text(32f, p.text, Typeface.MONOSPACE)
 
     /**
-     * @brief Caption plus value, as used in the server card.
+     * Caption plus value, as used in the server card.
      * @param caption label above the value.
      * @param value   the value.
      * @param mono    true for a monospaced value (numbers).
@@ -117,7 +120,7 @@ class Ui(private val context: Context, val p: Palette) {
         stack(true, 3, label(caption), text(15f, p.text, if (mono) Typeface.MONOSPACE else Typeface.DEFAULT, value))
 
     /**
-     * @brief Lays views out in a line with a fixed gap between them.
+     * Lays views out in a line with a fixed gap between them.
      * @param vertical true for a column, false for a row (rows centre their children vertically).
      * @param gap      space between children, in dp.
      * @param children the views, in order.
@@ -132,7 +135,7 @@ class Ui(private val context: Context, val p: Palette) {
     }
 
     /**
-     * @brief Equal-width columns.
+     * Equal-width columns.
      * @param gap      space between columns, in dp.
      * @param children one view per column.
      * @return the row.
@@ -143,7 +146,7 @@ class Ui(private val context: Context, val p: Palette) {
     }
 
     /**
-     * @brief Rounded panel holding a column of views.
+     * Rounded panel holding a column of views.
      * @param gap      space between children, in dp.
      * @param children the views, top to bottom.
      * @return the card.
@@ -153,14 +156,14 @@ class Ui(private val context: Context, val p: Palette) {
         setPadding(dp(18), dp(16), dp(18), dp(16))
     }
 
-    /// Thin horizontal line.
+    /** Thin horizontal line. */
     fun divider() = View(context).apply {
         setBackgroundColor(p.outline)
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
     }
 
     /**
-     * @brief Rounded rectangle (or circle) drawable.
+     * Rounded rectangle (or circle) drawable.
      * @param fill   fill color.
      * @param radius corner radius in dp.
      * @param stroke outline color, or null for none.
@@ -172,12 +175,12 @@ class Ui(private val context: Context, val p: Palette) {
         stroke?.let { setStroke(dp(1), it) }
     }
 
-    /// Wraps a shape in a touch ripple of the accent color.
+    /** Wraps a shape in a touch ripple of the accent color. */
     private fun pressable(content: Drawable, radius: Int) =
         RippleDrawable(ColorStateList.valueOf(p.accent and 0x33FFFFFF), content, shape(Color.WHITE, radius))
 
     /**
-     * @brief Pill-shaped button.
+     * Pill-shaped button.
      * @param label   button text.
      * @param style   how it is drawn.
      * @param onClick action on tap.
@@ -198,7 +201,7 @@ class Ui(private val context: Context, val p: Palette) {
     }
 
     /**
-     * @brief Changes how an existing button is drawn.
+     * Changes how an existing button is drawn.
      * @param button the button.
      * @param style  the new style.
      */
@@ -216,7 +219,7 @@ class Ui(private val context: Context, val p: Palette) {
     }
 
     /**
-     * @brief Round 48 dp button showing an icon.
+     * Round 48 dp button showing an icon.
      * @param icon        drawable resource.
      * @param description what it does, for screen readers.
      * @param highlighted true to draw a filled circle behind the icon (an "on" state).
@@ -234,7 +237,7 @@ class Ui(private val context: Context, val p: Palette) {
         }
 
     /**
-     * @brief Small rounded tag.
+     * Small rounded tag.
      * @param value text.
      * @param icon  drawable resource shown before the text, or 0 for none.
      * @return the chip.
@@ -248,7 +251,7 @@ class Ui(private val context: Context, val p: Palette) {
     }
 
     /**
-     * @brief Small filled circle.
+     * Small filled circle.
      * @param color fill color.
      * @return the dot, 10 dp wide.
      */

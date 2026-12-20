@@ -34,7 +34,7 @@ import java.net.NetworkInterface
 import java.util.Locale
 
 /**
- * @brief The app's only screen: server, pointing and calibration cards, night mode, help and about.
+ * The app's only screen: server, pointing and calibration cards, night mode, help and about.
  *
  * The screen only displays and forwards taps; the work happens in DscService,
  * which keeps running after you switch to SkySafari. While the screen is
@@ -73,13 +73,13 @@ class MainActivity : Activity() {
     private lateinit var helpCard: View
     private lateinit var aboutCard: View
 
-    /// Which panel covers the screen.
+    /** Which panel covers the screen. */
     private enum class Panel { NONE, HELP, ABOUT }
 
-    /// Android 13+: closes the open panel on back. Created only there, so older Androids never load the class.
+    /** Android 13+: closes the open panel on back. Created only there, so older Androids never load the class. */
     private val closePanel by lazy { OnBackInvokedCallback { show(Panel.NONE) } }
 
-    /// Refreshes the screen five times per second while it is visible.
+    /** Refreshes the screen five times per second while it is visible. */
     private val refresh = object : Runnable {
         override fun run() {
             render()
@@ -113,7 +113,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * @brief Before Android 13, back arrives as a key: it closes an open panel before leaving the app.
+     * Before Android 13, back arrives as a key: it closes an open panel before leaving the app.
      * @param keyCode the key released.
      * @param event   the key event.
      * @return true if the key was handled here.
@@ -126,7 +126,7 @@ class MainActivity : Activity() {
         return super.onKeyUp(keyCode, event)
     }
 
-    /// Builds the whole screen in the current theme: red night mode, or the phone's light or dark theme.
+    /** Builds the whole screen in the current theme: red night mode, or the phone's light or dark theme. */
     private fun buildScreen() {
         val night = prefs.getBoolean("night", false)
         val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -246,7 +246,7 @@ class MainActivity : Activity() {
         render()
     }
 
-    /// Updates the live parts of the screen from the service.
+    /** Updates the live parts of the screen from the service. */
     private fun render() {
         val p = ui.p
         val service = DscService.running
@@ -319,19 +319,19 @@ class MainActivity : Activity() {
         }
     }
 
-    /// Starts the DSC service if it is stopped, stops it otherwise.
+    /** Starts the DSC service if it is stopped, stops it otherwise. */
     private fun toggleService() {
         val intent = Intent(this, DscService::class.java)
         if (DscService.running == null) startForegroundService(intent) else stopService(intent)
     }
 
-    /// Switches the red night colors on or off and rebuilds the screen in the new theme.
+    /** Switches the red night colors on or off and rebuilds the screen in the new theme. */
     private fun toggleNight() {
         prefs.edit().putBoolean("night", !prefs.getBoolean("night", false)).apply()
         buildScreen()
     }
 
-    /// Shows one panel over the screen, or none.
+    /** Shows one panel over the screen, or none. */
     private fun show(shown: Panel) {
         // Android 13+: catch back only while a panel is open; otherwise the system leaves the app, with its back animation.
         if (Build.VERSION.SDK_INT >= 33 && (shown != Panel.NONE) != backCaught) {
@@ -345,13 +345,13 @@ class MainActivity : Activity() {
         aboutCard.visibility = visibleIf(shown == Panel.ABOUT)
     }
 
-    /// Opens the project's GitHub page in the browser; without a browser, nothing happens.
+    /** Opens the project's GitHub page in the browser; without a browser, nothing happens. */
     private fun openRepo() {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) }
     }
 
     /**
-     * @brief Colors the status and navigation bars to match the theme.
+     * Colors the status and navigation bars to match the theme.
      * @param p theme colors.
      */
     @Suppress("DEPRECATION") // the only way before Android 11; Android 15+ ignores the bar colors and draws the app behind them
@@ -368,7 +368,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * @brief One numbered help step: the first words in the main text color, the rest dimmer.
+     * One numbered help step: the first words in the main text color, the rest dimmer.
      * @param number step number.
      * @param lead   first words, highlighted.
      * @param body   rest of the step.
@@ -384,7 +384,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * @brief Rounded card for the help or about panel; taps on it don't close the panel.
+     * Rounded card for the help or about panel; taps on it don't close the panel.
      * @param children the views, top to bottom.
      * @return the card.
      */
@@ -393,19 +393,19 @@ class MainActivity : Activity() {
         isClickable = true
     }
 
-    /// Body text of a panel.
+    /** Body text of a panel. */
     private fun paragraph(value: String) = ui.text(14f, ui.p.text2, value = value).apply { setLineSpacing(0f, 1.3f) }
 
-    /// Row with one button at each end.
+    /** Row with one button at each end. */
     private fun buttonRow(left: View, right: View) = ui.stack(false, 0, left, View(this).grow(), right)
 
-    /// VISIBLE or GONE.
+    /** VISIBLE or GONE. */
     private fun visibleIf(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
 
-    /// Formats an angle with two decimals, or a dash when there is no reading.
+    /** Formats an angle with two decimals, or a dash when there is no reading. */
     private fun degrees(value: Double?) = if (value == null || value.isNaN()) "–" else "%.2f°".format(Locale.US, value)
 
-    /// Lists this phone's Wi-Fi and hotspot IPv4 addresses, for SkySafari running on another device.
+    /** Lists this phone's Wi-Fi and hotspot IPv4 addresses, for SkySafari running on another device. */
     private fun wifiAddresses() = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
         .filter { it.name.startsWith("wlan") || it.name.startsWith("swlan") || it.name.startsWith("ap") }
         .flatMap { it.inetAddresses.toList() }

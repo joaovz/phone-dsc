@@ -12,7 +12,7 @@ import kotlin.math.atan2
 import kotlin.math.sqrt
 
 /**
- * @brief Tracks where the telescope tube points, as altitude and azimuth.
+ * Tracks where the telescope tube points, as altitude and azimuth.
  *
  * Reads Android's game rotation vector, which fuses gyroscope and accelerometer
  * but ignores the magnetometer. Altitude is referenced to gravity and does not
@@ -41,27 +41,27 @@ class OrientationTracker(context: Context) : SensorEventListener {
     private var swing: FloatArray? = null // rotation summed during calibration, in phone axes; null otherwise
     private var calibrated = prefs.contains("y")
 
-    /// Tube direction in phone axes: the top edge (+Y) until calibrated.
+    /** Tube direction in phone axes: the top edge (+Y) until calibrated. */
     private var tube = floatArrayOf(prefs.getFloat("x", 0f), prefs.getFloat("y", 1f), prefs.getFloat("z", 0f))
 
-    /// Tube altitude above the horizon in degrees; NaN until the first reading.
+    /** Tube altitude above the horizon in degrees; NaN until the first reading. */
     @Volatile var altitude = Double.NaN
         private set
 
-    /// Tube azimuth in degrees [0, 360), growing clockwise seen from above; NaN until the first reading.
+    /** Tube azimuth in degrees [0, 360), growing clockwise seen from above; NaN until the first reading. */
     @Volatile var azimuth = Double.NaN
         private set
 
-    /// Sideways angle in degrees between the phone's top edge and the tube, or null if not calibrated.
+    /** Sideways angle in degrees between the phone's top edge and the tube, or null if not calibrated. */
     val mountingError: Double?
         get() = if (calibrated) Math.toDegrees(acos(tube[1].toDouble().coerceAtMost(1.0))) else null
 
-    /// Degrees the tube has swung since the calibration started, or null when not calibrating.
+    /** Degrees the tube has swung since the calibration started, or null when not calibrating. */
     val swingDegrees: Double?
         get() = swing?.let { Math.toDegrees(2.0 * length(it)) }
 
     /**
-     * @brief Starts receiving sensor readings.
+     * Starts receiving sensor readings.
      * @return false if the phone has no gyroscope-based rotation sensor.
      */
     fun start(): Boolean {
@@ -69,21 +69,21 @@ class OrientationTracker(context: Context) : SensorEventListener {
         return sensors.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME)
     }
 
-    /// Stops receiving sensor readings.
+    /** Stops receiving sensor readings. */
     fun stop() = sensors.unregisterListener(this)
 
-    /// Starts the calibration: from now on, every rotation of the phone is summed to find the altitude axis.
+    /** Starts the calibration: from now on, every rotation of the phone is summed to find the altitude axis. */
     fun startCalibration() {
         swing = FloatArray(3)
     }
 
-    /// Abandons the calibration swing; the previous calibration is kept.
+    /** Abandons the calibration swing; the previous calibration is kept. */
     fun cancelCalibration() {
         swing = null
     }
 
     /**
-     * @brief Ends the calibration swing and, if it is usable, stores the corrected tube direction.
+     * Ends the calibration swing and, if it is usable, stores the corrected tube direction.
      *
      * Moving the tube only in altitude turns the phone around the altitude axis,
      * so the summed rotation gives that axis in phone coordinates. The tube is
@@ -111,7 +111,7 @@ class OrientationTracker(context: Context) : SensorEventListener {
     }
 
     /**
-     * @brief Converts a new orientation reading into the tube's altitude and azimuth.
+     * Converts a new orientation reading into the tube's altitude and azimuth.
      * @param event rotation vector reading: quaternion (x, y, z, w) from phone to world axes.
      */
     override fun onSensorChanged(event: SensorEvent) {
@@ -128,7 +128,7 @@ class OrientationTracker(context: Context) : SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
     /**
-     * @brief Adds the rotation since the previous reading to the calibration sum.
+     * Adds the rotation since the previous reading to the calibration sum.
      * @param sum running sum, in phone axes.
      * @param q   current orientation quaternion (x, y, z, w).
      */
@@ -143,19 +143,19 @@ class OrientationTracker(context: Context) : SensorEventListener {
         for (i in 0..2) sum[i] += sign * step[i]
     }
 
-    /// Rotates a vector from phone axes to world axes, using the latest reading; the result is overwritten by the next call.
+    /** Rotates a vector from phone axes to world axes, using the latest reading; the result is overwritten by the next call. */
     private fun toWorld(v: FloatArray): FloatArray {
         for (i in 0..2) world[i] = rotation[3 * i] * v[0] + rotation[3 * i + 1] * v[1] + rotation[3 * i + 2] * v[2]
         return world
     }
 
-    /// Dot product of two 3D vectors.
+    /** Dot product of two 3D vectors. */
     private fun dot(a: FloatArray, b: FloatArray) = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
-    /// Length of a 3D vector.
+    /** Length of a 3D vector. */
     private fun length(v: FloatArray) = sqrt(dot(v, v))
 
-    /// Scales a 3D vector to unit length, in place; returns it for convenience.
+    /** Scales a 3D vector to unit length, in place; returns it for convenience. */
     private fun normalize(v: FloatArray): FloatArray {
         val n = length(v)
         for (i in 0..2) v[i] /= n
@@ -163,10 +163,10 @@ class OrientationTracker(context: Context) : SensorEventListener {
     }
 
     companion object {
-        /// Minimum calibration swing, in degrees (up and back both count): 45° up and back.
+        /** Minimum calibration swing, in degrees (up and back both count): 45° up and back. */
         const val MIN_SWING = 90.0
 
-        /// sin(10°): how far from horizontal the measured altitude axis may be (base or platform tilt).
+        /** sin(10°): how far from horizontal the measured altitude axis may be (base or platform tilt). */
         private const val MAX_AXIS_TILT = 0.17f
     }
 }
