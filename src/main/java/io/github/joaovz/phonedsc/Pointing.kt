@@ -1,4 +1,4 @@
-package astro.phonedsc
+package io.github.joaovz.phonedsc
 
 import kotlin.math.abs
 import kotlin.math.acos

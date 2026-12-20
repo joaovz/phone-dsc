@@ -11,11 +11,11 @@ val commits = runCatching {
 }.getOrDefault(1)
 
 android {
-    namespace = "astro.phonedsc"
+    namespace = "io.github.joaovz.phonedsc"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "astro.phonedsc"
+        applicationId = "io.github.joaovz.phonedsc"
         minSdk = 26 // Android 8.0: notification channels and foreground services without compat code
         targetSdk = 36
         versionCode = commits

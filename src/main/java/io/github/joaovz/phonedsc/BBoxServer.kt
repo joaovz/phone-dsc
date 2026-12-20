@@ -1,4 +1,4 @@
-package astro.phonedsc
+package io.github.joaovz.phonedsc
 
 import java.io.IOException
 import java.net.InetSocketAddress

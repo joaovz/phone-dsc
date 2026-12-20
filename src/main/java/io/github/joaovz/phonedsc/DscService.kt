@@ -1,4 +1,4 @@
-package astro.phonedsc
+package io.github.joaovz.phonedsc
 
 import android.app.Notification
 import android.app.NotificationChannel

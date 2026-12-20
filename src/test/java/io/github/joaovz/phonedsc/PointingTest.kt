@@ -1,4 +1,4 @@
-package astro.phonedsc
+package io.github.joaovz.phonedsc
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

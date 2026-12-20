@@ -1,4 +1,4 @@
-package astro.phonedsc
+package io.github.joaovz.phonedsc
 
 import android.content.Context
 import android.content.res.ColorStateList
