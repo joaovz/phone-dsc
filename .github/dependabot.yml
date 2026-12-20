@@ -1,0 +1,12 @@
+# Opens a pull request when a newer version of something the build uses comes out.
+version: 2
+updates:
+  - package-ecosystem: github-actions # actions/checkout and actions/setup-java in the workflow
+    directory: /
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: gradle # the Android Gradle plugin, JUnit and the Gradle wrapper
+    directory: /
+    schedule:
+      interval: monthly

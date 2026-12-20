@@ -1,11 +1,13 @@
 # Runs the unit tests and builds the APK on every push to main, then publishes it as a release tagged v0.N.
 # GitHub marks the newest one Latest, so .../releases/latest/download/phone-dsc-release.apk
 # always downloads the newest APK, straight from the phone's browser.
+# Pull requests, such as Dependabot's, get the same tests and build, but no release.
 name: Build APK
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -28,9 +30,18 @@ jobs:
         run: chmod +x gradlew && ./gradlew test assembleRelease # a failing test stops here: no release
 
       - name: Publish release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="0.$(git rev-list --count HEAD)"
+          # Release notes: the commit messages since the previous release, without merge commits
+          previous=$(git describe --tags --abbrev=0 --match 'v0.*' HEAD^ 2>/dev/null || true)
+          {
+            echo "Changes${previous:+ since $previous}:"
+            git log --no-merges --format='- %s' "${previous:+$previous..}HEAD"
+            echo
+            echo "Built from commit ${GITHUB_SHA::7}."
+          } > notes.md
           gh release create "v$version" build/outputs/apk/release/phone-dsc-release.apk \
-            --title "Phone DSC $version" --notes "Built from commit ${GITHUB_SHA::7}." --target "$GITHUB_SHA"
+            --title "Phone DSC $version" --notes-file notes.md --target "$GITHUB_SHA"

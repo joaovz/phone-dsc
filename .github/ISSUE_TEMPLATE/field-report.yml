@@ -1,0 +1,60 @@
+name: Field report
+description: Tell how Phone DSC works on your phone and telescope, whether it went well or not.
+title: "[Field report] "
+body:
+  - type: markdown
+    attributes:
+      value: Phone sensors differ, so reports from different phones show where the app works well and where it doesn't.
+
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model
+      placeholder: Samsung Galaxy S20 FE
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: "13"
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: Phone DSC version
+      description: Shown in the About panel (help button, then About).
+      placeholder: "0.15"
+    validations:
+      required: true
+
+  - type: input
+    id: planetarium
+    attributes:
+      label: Planetarium app and version
+      placeholder: SkySafari 7 Pro 7.6
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Where the planetarium app runs
+      options:
+        - On the same phone (127.0.0.1)
+        - On another device, over Wi-Fi
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: >-
+        What you did, what you expected, and what happened. For pointing accuracy, say how far off
+        the targets were and at what altitude, and what telescope and mount you used.
+    validations:
+      required: true
