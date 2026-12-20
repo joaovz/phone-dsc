@@ -9,7 +9,8 @@ connection, so SkySafari can run on the same phone.
 
 | File | Role |
 |---|---|
-| `OrientationTracker.kt` | Reads the game rotation vector (gyroscope + accelerometer, no magnetometer), computes the telescope's altitude and azimuth, and runs the mounting calibration. |
+| `Pointing.kt` | Computes the telescope's altitude and azimuth from the phone's orientation, and runs the mounting calibration. Plain Kotlin, so the unit tests run it on a computer. |
+| `OrientationTracker.kt` | Feeds `Pointing` the game rotation vector (gyroscope + accelerometer, no magnetometer) and stores the calibration. |
 | `BBoxServer.kt` | Answers SkySafari's `Q` queries with encoder counts (BBox protocol, port 4030, 18000 steps per turn). |
 | `DscService.kt` | Runs both as a foreground service, so they keep working while SkySafari is in front. |
 | `MainActivity.kt` | The screen: start/stop, live values, calibration, night mode, help and about. |
@@ -65,6 +66,10 @@ Each push to `main` builds the APK on GitHub Actions and publishes it as a new
 release, tagged `v0.N`. Open the release marked **Latest** on the phone and
 install `phone-dsc-release.apk`. It is a release build shrunk by R8, so it stays tiny.
 To build locally, run `./gradlew assembleRelease` with the Android SDK installed.
+
+The unit tests in `src/test` check the pointing math, the calibration and the
+replies to SkySafari. They run before each build (`./gradlew test` locally); if
+one fails, no release is published.
 
 The version is 0.N, where N is the number of commits, so every published build
 has a new, higher version. The about panel and the release title show it.

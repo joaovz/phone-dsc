@@ -1,4 +1,4 @@
-# Builds the APK on every push to main and publishes it as a release tagged v0.N.
+# Runs the unit tests and builds the APK on every push to main, then publishes it as a release tagged v0.N.
 # GitHub marks the newest one Latest, so .../releases/latest/download/phone-dsc-release.apk
 # always downloads the newest APK, straight from the phone's browser.
 name: Build APK
@@ -24,8 +24,8 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Build
-        run: chmod +x gradlew && ./gradlew assembleRelease
+      - name: Test and build
+        run: chmod +x gradlew && ./gradlew test assembleRelease # a failing test stops here: no release
 
       - name: Publish release
         env:

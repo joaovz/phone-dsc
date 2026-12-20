@@ -303,12 +303,12 @@ class MainActivity : Activity() {
         calibrate.isEnabled = tracker != null
         calibrate.alpha = if (tracker != null) 1f else 0.4f
         if (swing != null) {
-            val enough = swing >= OrientationTracker.MIN_SWING
+            val enough = swing >= Pointing.MIN_SWING
             (progressFill.layoutParams as LinearLayout.LayoutParams).weight =
-                (swing / OrientationTracker.MIN_SWING).coerceAtMost(1.0).toFloat()
+                (swing / Pointing.MIN_SWING).coerceAtMost(1.0).toFloat()
             progressFill.requestLayout()
             progressLabel.text = "${swing.toInt()}° swung" // rounded down, so it never shows 90° before Done unlocks
-            progressHint.text = if (enough) "Enough – tap Done" else "${OrientationTracker.MIN_SWING.toInt()}° needed"
+            progressHint.text = if (enough) "Enough – tap Done" else "${Pointing.MIN_SWING.toInt()}° needed"
             progressHint.setTextColor(if (enough) p.accent else p.text2)
             done.isEnabled = enough
             done.alpha = if (enough) 1f else 0.4f

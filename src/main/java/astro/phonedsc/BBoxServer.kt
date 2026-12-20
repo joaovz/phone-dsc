@@ -17,10 +17,10 @@ import kotlin.math.roundToInt
  * ended by a carriage return, e.g. "+04512\t+01297\r". Other bytes are ignored, so
  * the steps per revolution are entered in SkySafari rather than read from the app.
  *
- * @param port    TCP port to listen on (SkySafari's default is 4030).
- * @param tracker source of the tube's altitude and azimuth.
+ * @param port     TCP port to listen on (SkySafari's default is 4030).
+ * @param pointing source of the tube's altitude and azimuth.
  */
-class BBoxServer(private val port: Int, private val tracker: OrientationTracker) {
+class BBoxServer(private val port: Int, private val pointing: Pointing) {
     private var listener: ServerSocket? = null
     private val clients: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
 
@@ -91,7 +91,7 @@ class BBoxServer(private val port: Int, private val tracker: OrientationTracker)
      * @return the ASCII bytes "+AAAAA\t+BBBBB\r" (azimuth, altitude).
      */
     private fun reply(): ByteArray =
-        "%+06d\t%+06d\r".format(Locale.US, counts(tracker.azimuth), counts(tracker.altitude))
+        "%+06d\t%+06d\r".format(Locale.US, counts(pointing.azimuth), counts(pointing.altitude))
             .toByteArray(Charsets.US_ASCII)
 
     /**
