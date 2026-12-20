@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 // Single-module project: the app lives in the repository root (src/main).
 plugins {
     id("com.android.application") version "9.5.3" // Kotlin support is built in since AGP 9: no Kotlin plugin
@@ -46,4 +48,11 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+}
+
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("passed", "skipped", "failed") // list every test in the build log
+        exceptionFormat = TestExceptionFormat.FULL // and, for a failure, the whole assertion message
+    }
 }

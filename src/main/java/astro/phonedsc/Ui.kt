@@ -72,7 +72,7 @@ enum class ButtonStyle { FILLED, OUTLINED, TEXT }
 fun <T : View> T.grow(): T = apply { layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f) }
 
 /**
- * Creates the app's views in one theme: text, cards, stacks, buttons and chips.
+ * Creates the app's views in one theme: text, cards, rows and columns, buttons and chips.
  *
  * Plain Android views styled in code, so the app needs no UI library and stays tiny.
  *
@@ -118,18 +118,34 @@ class Ui(private val context: Context, val p: Palette) {
      * @return the stacked pair.
      */
     fun field(caption: String, value: String, mono: Boolean = true) =
-        stack(true, 3, label(caption), text(15f, p.text, if (mono) Typeface.MONOSPACE else Typeface.DEFAULT, value))
+        column(3, label(caption), text(15f, p.text, if (mono) Typeface.MONOSPACE else Typeface.DEFAULT, value))
 
     /**
-     * Lays views out in a line with a fixed gap between them.
-     * @param vertical true for a column, false for a row (rows centre their children vertically).
+     * Lays views out left to right with a fixed gap between them, centred vertically.
      * @param gap      space between children, in dp.
      * @param children the views, in order.
+     * @return the row.
+     */
+    fun row(gap: Int, vararg children: View) =
+        line(LinearLayout.HORIZONTAL, gap, children).apply { gravity = Gravity.CENTER_VERTICAL }
+
+    /**
+     * Lays views out top to bottom with a fixed gap between them.
+     * @param gap      space between children, in dp.
+     * @param children the views, in order.
+     * @return the column.
+     */
+    fun column(gap: Int, vararg children: View) = line(LinearLayout.VERTICAL, gap, children)
+
+    /**
+     * Lays views out in a line with a fixed gap between them; [row] and [column] use it.
+     * @param orientation LinearLayout.HORIZONTAL or LinearLayout.VERTICAL.
+     * @param gap         space between children, in dp.
+     * @param children    the views, in order.
      * @return the layout.
      */
-    fun stack(vertical: Boolean, gap: Int, vararg children: View) = LinearLayout(context).apply {
-        orientation = if (vertical) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-        if (!vertical) gravity = Gravity.CENTER_VERTICAL
+    private fun line(orientation: Int, gap: Int, children: Array<out View>) = LinearLayout(context).apply {
+        this.orientation = orientation
         dividerDrawable = GradientDrawable().apply { setSize(dp(gap), dp(gap)) } // transparent spacer
         showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
         children.forEach { addView(it) }
@@ -141,7 +157,7 @@ class Ui(private val context: Context, val p: Palette) {
      * @param children one view per column.
      * @return the row.
      */
-    fun columns(gap: Int, vararg children: View) = stack(false, gap).apply {
+    fun columns(gap: Int, vararg children: View) = row(gap).apply {
         gravity = Gravity.TOP
         children.forEach { addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)) }
     }
@@ -152,7 +168,7 @@ class Ui(private val context: Context, val p: Palette) {
      * @param children the views, top to bottom.
      * @return the card.
      */
-    fun card(gap: Int, vararg children: View) = stack(true, gap, *children).apply {
+    fun card(gap: Int, vararg children: View) = column(gap, *children).apply {
         background = shape(p.surface, 20, p.outline)
         setPadding(dp(18), dp(16), dp(18), dp(16))
     }
