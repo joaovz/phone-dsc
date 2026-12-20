@@ -202,7 +202,7 @@ class MainActivity : Activity() {
             helpStep(1, "Mount.", "Fix the phone on the telescope tube, screen up, with its top edge toward the sky end."),
             helpStep(2, "Start.", "Tap Start. A notification shows while the app runs, so you can switch to SkySafari."),
             helpStep(3, "Calibrate.", "Once per mounting: tap Calibrate, swing the telescope from near horizontal up to " +
-                "about 45° and back without turning it in azimuth, then tap Done."),
+                "45° or more and back, keeping azimuth still, then tap Done."),
             helpStep(4, "Connect SkySafari.", "Choose Basic Encoder System, Alt-Az Push-To, Wi-Fi address 127.0.0.1, " +
                 "port ${DscService.PORT}. Turn off automatic encoder steps and enter ${BBoxServer.STEPS} for both axes. " +
                 "Save this as a SkySafari preset to reuse it next time."),
@@ -296,7 +296,7 @@ class MainActivity : Activity() {
         calibrationChip.visibility = visibleIf(tracker != null)
         calibrationText.text = when {
             tracker == null -> "Start the server to calibrate."
-            swing != null -> "Swing the telescope from near horizontal up to about 45° and back. Keep azimuth still."
+            swing != null -> "Swing the telescope from near horizontal up to 45° or more and back. Keep azimuth still."
             else -> calibrationProblem
                 ?: mounting?.let { "Top edge turned %.2f° sideways from the telescope tube. Calibrate again after remounting the phone.".format(Locale.US, it) }
                 ?: "The top edge is assumed parallel to the telescope tube. Calibrate to measure it."
@@ -311,7 +311,7 @@ class MainActivity : Activity() {
             (progressFill.layoutParams as LinearLayout.LayoutParams).weight =
                 (swing / OrientationTracker.MIN_SWING).coerceAtMost(1.0).toFloat()
             progressFill.requestLayout()
-            progressLabel.text = "%.0f° swung".format(Locale.US, swing)
+            progressLabel.text = "${swing.toInt()}° swung" // rounded down, so it never shows 90° before Done unlocks
             progressHint.text = if (enough) "Enough – tap Done" else "${OrientationTracker.MIN_SWING.toInt()}° needed"
             progressHint.setTextColor(if (enough) p.accent else p.text2)
             done.isEnabled = enough

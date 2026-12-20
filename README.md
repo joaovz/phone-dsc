@@ -37,9 +37,10 @@ the sky end**. Small tilts of the phone matter in only one way:
   calibration removes it.
 
 To calibrate (once per mounting; it is stored): tap **Calibrate**, swing the
-telescope from near horizontal up to about 45° and back while keeping azimuth
-still, then tap **Done**. The app finds the altitude axis from the gyroscope and
-shows how far the top edge is turned from the telescope tube. Calibrating twice should give
+telescope from near horizontal up to 45° or more and back while keeping azimuth
+still, then tap **Done**, which unlocks after 90° of swing in total. The app
+finds the altitude axis from the gyroscope and shows how far the top edge is
+turned from the telescope tube. Calibrating twice should give
 nearly the same angle. On an equatorial platform, calibrate with the platform
 centred (level).
 

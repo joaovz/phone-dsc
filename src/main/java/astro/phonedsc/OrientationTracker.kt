@@ -96,7 +96,7 @@ class OrientationTracker(context: Context) : SensorEventListener {
         val axis = swing ?: return null
         swing = null
         if (Math.toDegrees(2.0 * length(axis)) < MIN_SWING) {
-            return "Swing too small: move the telescope at least ${MIN_SWING.toInt()}° in altitude."
+            return "Swing too small: swing the telescope at least ${MIN_SWING.toInt()}° in total, up and back."
         }
         normalize(axis)
         // The altitude axis is about horizontal: a steep axis means the tube also turned in azimuth.
@@ -163,8 +163,8 @@ class OrientationTracker(context: Context) : SensorEventListener {
     }
 
     companion object {
-        /// Minimum calibration swing, in degrees (up and back both count).
-        const val MIN_SWING = 30.0
+        /// Minimum calibration swing, in degrees (up and back both count): 45° up and back.
+        const val MIN_SWING = 90.0
 
         /// sin(10°): how far from horizontal the measured altitude axis may be (base or platform tilt).
         private const val MAX_AXIS_TILT = 0.17f
