@@ -21,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0 # full history: the version number is the commit count
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
