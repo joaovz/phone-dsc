@@ -1,7 +1,6 @@
 // Single-module project: the app lives in the repository root (src/main).
 plugins {
-    id("com.android.application") version "8.7.3"
-    id("org.jetbrains.kotlin.android") version "2.0.21"
+    id("com.android.application") version "9.5.3" // Kotlin support is built in since AGP 9: no Kotlin plugin
 }
 
 // Version 0.N, N = number of commits, so every published build has a new, higher version (1 outside a git checkout).
@@ -30,21 +29,17 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true // R8 strips unused code (mostly the Kotlin library): the APK stays tiny
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // R8 strips unused code (mostly the Kotlin library) and resources, with Android's default keep rules:
+            // the APK stays tiny
+            optimization { enable = true }
             signingConfig = signingConfigs.getByName("debug") // same key, so it installs over earlier builds
         }
     }
 
     lint { checkReleaseBuilds = false } // skip the release lint pass: it only slows the build
 
-    compileOptions {
+    compileOptions { // Kotlin's jvmTarget follows targetCompatibility
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-}
-
-kotlin {
-    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
